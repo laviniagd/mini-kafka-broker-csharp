@@ -4,7 +4,6 @@ using System.Net.Sockets;
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 Console.WriteLine("Logs from your program will appear here!");
 
-// TODO: Uncomment the code below to pass the first stage
 TcpListener server = new TcpListener(IPAddress.Any, 9092);
 server.Start();
 
@@ -25,6 +24,20 @@ Console.WriteLine("Data received!");
 // int correlationId = BinaryPrimitives.ReadInt32BigEndian(span);
 // Console.WriteLine(correlationId);
 
-byte[] response = new byte[8];
-Array.Copy(buffer, 8, response, 4, 4);
+var response = CreateResponse(buffer);
 socket.Send(response);
+
+static void WriteCorrelationId(byte[] source, byte[] destination) {
+    const int CorrelationIdOffset = 8;
+    const int CorrelationIdSize = 4;
+    const int MessageSizeBytes = 4; 
+
+    Array.Copy(source, CorrelationIdOffset, destination, MessageSizeBytes, CorrelationIdSize);
+}
+
+static byte[] CreateResponse(byte[] request) {
+    byte[] response = new byte[8];
+    WriteCorrelationId(request, response);
+
+    return response;
+}
