@@ -8,7 +8,7 @@ TcpListener server = new TcpListener(IPAddress.Any, 9092);
 server.Start();
 
 Console.WriteLine("Waiting for client...");
-var socket = server.AcceptSocket(); 
+var socket = server.AcceptSocket();
 
 Console.WriteLine("Client connected!");
 
@@ -27,15 +27,17 @@ Console.WriteLine("Data received!");
 var response = CreateResponse(buffer);
 socket.Send(response);
 
-static void WriteCorrelationId(byte[] source, byte[] destination) {
+static void WriteCorrelationId(byte[] source, byte[] destination)
+{
     const int CorrelationIdOffset = 8;
     const int CorrelationIdSize = 4;
-    const int MessageSizeBytes = 4; 
+    const int MessageSizeBytes = 4;
 
     Array.Copy(source, CorrelationIdOffset, destination, MessageSizeBytes, CorrelationIdSize);
 }
 
-static byte[] CreateResponse(byte[] request) {
+static byte[] CreateResponse(byte[] request)
+{
     byte[] response = new byte[8];
     WriteCorrelationId(request, response);
 
